@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Беседа Рыбновських Web</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Основные стили */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body, html{height:100%;overflow-x:hidden;}
+body{background:#203a43;color:#fff;position:relative;}
+header{padding:30px;text-align:center;}
+h1{font-size:36px;font-weight:800;}
+p.subtitle{opacity:.8;margin-top:5px;}
+
+/* Навигация */
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px;}
+nav button{padding:10px 20px;border:none;border-radius:30px;background:#ffffff20;color:#fff;cursor:pointer;font-weight:600;transition:.3s;}
+nav button:hover{background:#00c6ff;transform:scale(1.05);}
+
+/* Секции */
+.section{display:none;padding:20px;max-width:1200px;margin:auto;}
+.active{display:block;}
+.card{background:#ffffff10;padding:20px;border-radius:15px;margin-bottom:15px;backdrop-filter:blur(10px);transition:.3s;cursor:pointer;}
+.card:hover{transform:translateY(-3px);background:#ffffff20;}
+h2{margin-bottom:15px;font-size:24px;}
+table{width:100%;border-collapse:collapse;}
+th,td{padding:10px;border-bottom:1px solid #ffffff20;text-align:left;}
+th{background:#ffffff15;}
+tr{cursor:pointer;transition:.2s;}
+tr:hover{background:#ffffff10;}
+
+/* Поисковик */
+input.search{padding:8px 12px;border-radius:20px;border:none;margin-bottom:15px;width:200px;}
+
+/* Модальное окно */
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:#000000aa;display:none;justify-content:center;align-items:center;animation:fadeIn .3s;z-index:999;}
+.modal-content{background:#1e2a38;padding:20px;border-radius:15px;max-width:500px;width:90%;animation:scaleIn .3s;position:relative;}
+.close{position:absolute;top:10px;right:15px;cursor:pointer;font-weight:bold;font-size:18px;}
+
+/* Чат */
+#chatBox{height:300px;overflow-y:auto;padding:10px;background:#ffffff10;border-radius:10px;margin-bottom:10px;}
+.chat-msg{margin-bottom:8px;padding:5px 10px;border-radius:10px;background:#ffffff20;}
+.chat-msg b{color:#00c6ff;}
+.chat-input{display:flex;gap:10px;}
+.chat-input input{flex:1;padding:8px 12px;border-radius:15px;border:none;}
+.chat-input button{padding:8px 12px;border:none;border-radius:15px;background:#00c6ff;color:#fff;cursor:pointer;transition:.2s;}
+.chat-input button:hover{background:#00a0dd;}
+
+/* Анимация капель */
+.drops{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.drop{position:absolute;width:3px;height:10px;background:rgba(255,255,255,0.2);animation:fall linear infinite;bottom:100%;}
+@keyframes fall{to{transform:translateY(100vh);opacity:0;}}
+
+/* Настройки */
+#settingsBtn{position:fixed;bottom:20px;right:20px;background:#00c6ff;padding:12px;border-radius:50%;cursor:pointer;z-index:1000;transition:.2s;}
+#settingsBtn:hover{background:#00a0dd;}
+#settingsPanel{position:fixed;bottom:70px;right:20px;background:#1e2a38;padding:15px;border-radius:10px;display:none;flex-direction:column;gap:10px;z-index:1000;}
+#settingsPanel label{display:flex;justify-content:space-between;align-items:center;}
+#settingsPanel input[type=checkbox]{transform:scale(1.3);}
+body.light{background:#f5f5f5;color:#111;}
+body.light .card{background:#ffffffcc;color:#111;}
+body.light #chatBox{background:#ffffffcc;color:#111;}
+body.light input, body.light button{color:#111;}
+</style>
+</head>
+<body>
+
+<!-- Анимация капель -->
+<div class="drops"></div>
+
+<header>
+<h1>Беседа Рыбновських Web</h1>
+<p class="subtitle">Офіційний сайт групи «Рибновські»</p>
+</header>
+
+<nav>
+<button onclick="showSection('home')">Головна</button>
+<button onclick="showSection('rules')">Правила</button>
+<button onclick="showSection('updates')">Оновлення</button>
+<button onclick="showSection('chat')">Чат</button>
+</nav>
+
+<!-- Секции -->
+<section id="home" class="section active">
+<div class="card">
+<h2>📋 Про систему</h2>
+<p>На сайті доступні повні правила, оновлення та чат для обговорень.</p>
+<p><b>Покарання:</b> Попередження, тимчасовий мут (6–24 год), тимчасовий бан (1–3 дні).</p>
+</div>
+</section>
+
+<section id="rules" class="section">
+<h2>📜 Повний список правил</h2>
+<input type="text" class="search" placeholder="Введіть код порушення" onkeyup="searchRule(this.value)">
+<table id="rulesTable">
+<tr><th>Код</th><th>Порушення</th><th>Покарання</th></tr>
+</table>
+</section>
+
+<section id="updates" class="section">
+<div class="card" onclick="openUpdate('v1.0','Додано систему правил до 5.10 та систему покарань.')">
+<h2>📢 Оновлення v1.0</h2>
+<p>Натисніть для перегляду деталей</p>
+</div>
+<div class="card" onclick="openUpdate('v1.1','Додано команди /меню та /info.')">
+<h2>📢 Оновлення v1.1</h2>
+<p>Натисніть для перегляду деталей</p>
+</div>
+<div class="card" onclick="openUpdate('v1.2','Додано пункт 6.1 Повідомлення не по темі.')">
+<h2>📢 Оновлення v1.2</h2>
+<p>Натисніть для перегляду деталей</p>
+</div>
+<div class="card" onclick="openUpdate('v1.3','Створено веб-сайт групи з інтегрованим чатом та налаштуваннями. Додано новий інтерфейс і адаптацію для мобільних пристроїв.')">
+<h2>📢 Оновлення v1.3</h2>
+<p>Натисніть для перегляду деталей</p>
+</div>
+</section>
+
+<section id="chat" class="section">
+<h2>💬 Груповий чат</h2>
+<div id="chatBox"></div>
+<div class="chat-input">
+<input type="text" id="chatInput" placeholder="Напишіть повідомлення...">
+<button onclick="sendMessage()">Відправити</button>
+</div>
+</section>
+
+<!-- Модалка -->
+<div class="modal" id="modal">
+<div class="modal-content">
+<span class="close" onclick="closeModal()">✖</span>
+<div id="modalBody"></div>
+</div>
+</div>
+
+<!-- Настройки -->
+<div id="settingsBtn" onclick="toggleSettings()">⚙️</div>
+<div id="settingsPanel">
+<label>Темна тема<input type="checkbox" id="darkTheme" onchange="toggleTheme(this.checked)"></label>
+<label>Адаптація під мобільні<input type="checkbox" id="mobileView" onchange="toggleMobile(this.checked)"></label>
+</div>
+
+<footer>© 2025 Беседа Рыбновських Web</footer>
+
+<script>
+// --- Основные функции сайта ---
+function showSection(id){
+    document.querySelectorAll('.section').forEach(sec=>sec.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// --- Модалки для правил и обновлений ---
+const rulesData = [
+['1.1','Образи, приниження','Попередження'],
+['1.2','Нецензурна лексика','Попередження'],
+['1.3','Провокації, розпалювання конфліктів','Мут 6–12 годин'],
+['1.4','Погрози, шантаж','Мут 12–24 години'],
+['1.5','Особисті суперечки у чаті','Мут 6–12 годин'],
+['1.6','Висміювання інших','Мут 12 годин'],
+['1.7','Сарказм, що ображає','Попередження'],
+['1.8','Ігнор попереджень','Мут 12 годин'],
+['1.9','Провокування інших','Мут 12–24 години'],
+['1.10','Повторне грубе порушення','Мут 24 години'],
+['2.1','Спам','Мут 6 годин'],
+['2.2','Флуд','Попередження'],
+['2.3','Реклама без дозволу','Мут 12 годин'],
+['2.4','Голосові повідомлення без причини','Попередження'],
+['2.5','Масові теги @всі','Мут 6 годин'],
+['2.6','Мем/картинка відволікає','Попередження'],
+['2.7','Великий шрифт/емодзі для тролінгу','Попередження'],
+['2.8','Непотрібні файли','Мут 6–12 годин'],
+['2.9','Повторне порушення','Мут 12–24 години'],
+['2.10','Ігнор адмінів','Мут 12–24 години'],
+['3.1','Матеріали 18+','Мут 12–24 години'],
+['3.2','Насильство, заборонений контент','Мут 12–24 години'],
+['3.3','Фейки','Мут 12 годин'],
+['3.4','Чужі фото/відео без дозволу','Мут 12 годин'],
+['3.5','Особисті дані інших','Мут 12–24 години'],
+['3.6','Порушення авторських прав','Попередження'],
+['3.7','Реклама без дозволу','Попередження'],
+['3.8','Образа школи/вчителів','Мут 12 годин'],
+['3.9','Фото/відео небезпечних дій','Мут 12–24 години'],
+['3.10','Контент, що провокує конфлікти','Мут 6–12 годин'],
+['4.1','Злив особистої інформації','Мут 12–24 години'],
+['4.2','Публікація конфіденційних даних','Мут 12–24 години'],
+['4.3','Шахрайство або обман','Мут 12–24 години'],
+['4.4','Використання ботів для шкоди групі','Мут 12–24 години'],
+['4.5','Обхід банів/мутів','Мут 12–24 години'],
+['4.6','Публікація скріншотів приватних чатів','Мут 12 годин'],
+['4.7','Публікація місцезнаходження','Мут 12–24 години'],
+['4.8','Поширення шкідливих файлів','Мут 12–24 години'],
+['4.9','Ігнор попереджень','Попередження'],
+['4.10','Повторне грубе порушення','Мут 24 години'],
+['5.1','Обговорення негативних груп','Попередження'],
+['5.2','Поширення чуток','Мут 6–12 годин'],
+['5.3','Провокаційні повідомлення під час уроків','Мут 6–12 годин'],
+['5.4','Використання групи для комерції','Мут 12 годин'],
+['5.5','Недостовірна інформація','Попередження'],
+['5.6','Підбурювання інших','Мут 12 годин'],
+['5.7','Образливі нікнейми','Попередження'],
+['5.8','Політичні/релігійні провокації','Мут 12–24 години'],
+['5.9','Змова проти учасників/адмінів','Мут 24 години'],
+['5.10','Повторне порушення','Мут 24 години'],
+['6.1','Повідомлення не по темі','Попередження']
+];
+
+const table=document.getElementById('rulesTable');
+rulesData.forEach(rule=>{
+    const row=document.createElement('tr');
+    row.innerHTML=`<td>${rule[0]}</td><td>${rule[1]}</td><td>${rule[2]}</td>`;
+    row.onclick=()=>openRule(rule[0],rule[1],rule[2]);
+    table.appendChild(row);
+});
+
+function openRule(code,desc,punish){
+    document.getElementById('modal').style.display='flex';
+    document.getElementById('modalBody').innerHTML=`<h3>Правило ${code}</h3><p><b>Порушення:</b> ${desc}</p><p><b>Покарання:</b> ${punish}</p>`;
+}
+function openUpdate(ver,desc){
+    document.getElementById('modal').style.display='flex';
+    document.getElementById('modalBody').innerHTML=`<h3>Оновлення ${ver}</h3><p>${desc}</p>`;
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function searchRule(value){
+    value=value.toLowerCase();
+    document.querySelectorAll('#rulesTable tr').forEach((row,i)=>{
+        if(i===0)return;
+        row.style.display=row.innerText.toLowerCase().includes(value)?'':'none';
+    });
+}
+
+// --- Чат ---
+let chatMessages=JSON.parse(localStorage.getItem('chatMessages')||'[]');
+let currentUser=prompt("Введіть своє ім'я для чату:");
+function sendMessage(){
+    if(!currentUser){alert('Введіть ім\'я!'); return;}
+    const input=document.getElementById('chatInput');
+    const msg=input.value.trim();
+    if(!msg)return;
+    chatMessages.push({user:currentUser,text:msg,time:new Date().toLocaleTimeString()});
+    localStorage.setItem('chatMessages',JSON.stringify(chatMessages));
+    input.value='';
+    renderChat();
+}
+function renderChat(){
+    const box=document.getElementById('chatBox');
+    box.innerHTML='';
+    chatMessages.forEach(m=>{
+        const div=document.createElement('div');
+        div.className='chat-msg';
+        div.innerHTML=`<b>${m.user}:</b> ${m.text} <span style="font-size:10px;color:#aaa;">${m.time}</span>`;
+        box.appendChild(div);
+    });
+    box.scrollTop=box.scrollHeight;
+}
+renderChat();
+
+// --- Настройки ---
+function toggleSettings(){
+    const panel=document.getElementById('settingsPanel');
+    panel.style.display=(panel.style.display==='flex')?'none':'flex';
+}
+function toggleTheme(checked){
+    document.body.className=checked?'light':'';
+}
+function toggleMobile(checked){
+    document.body.style.fontSize=checked?'18px':'';
+}
+
+// --- Капли ---
+for(let i=0;i<50;i++){
+    const drop=document.createElement('div');
+    drop.className='drop';
+    drop.style.left=Math.random()*100+'%';
+    drop.style.animationDuration=(2+Math.random()*3)+'s';
+    drop.style.height=(5+Math.random()*10)+'px';
+    document.querySelector('.drops').appendChild(drop);
+}
+</script>
+
+</body>
+</html>
